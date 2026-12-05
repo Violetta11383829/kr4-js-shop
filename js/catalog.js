@@ -49,5 +49,7 @@
   if(empty) empty.hidden=result.length!==0;
  }
  [search,category,sort,availability,priceFrom,priceTo].forEach(el=>{if(el)el.addEventListener(el===search?'input':'change',render);});
+ const reset=root.querySelector('[data-reset-filters]');
+ if(reset) reset.addEventListener('click',()=>{if(search)search.value='';if(category)category.value='all';if(sort)sort.value='default';if(availability)availability.checked=false;if(priceFrom)priceFrom.value='';if(priceTo)priceTo.value='';render();});
  render();
 })();
