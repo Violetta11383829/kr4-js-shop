@@ -23,7 +23,7 @@
    const info=document.createElement('div');const title=document.createElement('h3');title.textContent=p.title;
    const price=document.createElement('p');price.textContent=p.price.toLocaleString('ru-RU')+' руб. за шт.';
    const actions=document.createElement('div');actions.classList.add('cart-item__actions');
-   const label=document.createElement('label');label.textContent='Кол-во ';const qty=document.createElement('input');qty.type='number';qty.min='1';qty.max='10';qty.value=String(row.qty);qty.setAttribute('aria-label','Количество: '+p.title);qty.dataset-qty=String(p.id);label.append(qty);
+   const label=document.createElement('label');label.textContent='Кол-во ';const qty=document.createElement('input');qty.type='number';qty.min='1';qty.max='10';qty.value=String(row.qty);qty.setAttribute('aria-label','Количество: '+p.title);qty.dataset.qty=String(p.id);label.append(qty);
    const del=document.createElement('button');del.type='button';del.classList.add('button','button--secondary');del.textContent='Удалить';del.dataset-remove=String(p.id);
    actions.append(label,del);info.append(title,price,actions);item.append(thumb,info);list.append(item);
   });
