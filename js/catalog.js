@@ -1,7 +1,8 @@
 // Генерация каталога, поиск, фильтрация и сортировка
 (() => {
  const root=document.querySelector('[data-catalog]');
- if(!root || !Array.isArray(products)) { console.error('VIOÉ: каталог или массив товаров не найден.'); return; }
+ if(!root || !Array.isArray(window.products)) { console.error('VIOÉ: каталог или массив товаров не найден.'); return; }
+ const products=window.products;
  const list=root.querySelector('[data-products]');
  if(!list) { console.error('VIOÉ: контейнер карточек не найден.'); return; }
  const search=root.querySelector('[data-search]');
@@ -33,6 +34,17 @@
   const actions=document.createElement('div');actions.classList.add('product-card__actions');
   const details=document.createElement('button');details.type='button';details.classList.add('button','button--secondary');details.textContent='Подробнее';details.dataset.quickView=String(product.id);
   const add=document.createElement('button');add.type='button';add.classList.add('button');add.textContent='В корзину';add.dataset.addCart=String(product.id);add.disabled=!product.isAvailable;
+  // Привязываем обработчик непосредственно к кнопке — добавление не зависит от всплытия события.
+  add.addEventListener('click',event=>{
+   event.preventDefault();
+   event.stopPropagation();
+   if(window.VioeStore && typeof window.VioeStore.add==='function') window.VioeStore.add(product.id);
+   else {
+    const status=document.querySelector('[data-global-status]');
+    if(status) status.textContent='Корзина ещё загружается. Обнови страницу и попробуй снова.';
+    console.error('VIOÉ: модуль корзины не загружен.');
+   }
+  });
   const fav=document.createElement('button');fav.type='button';fav.classList.add('icon-button','favorite-button');fav.textContent='♡';fav.setAttribute('aria-label','Добавить в избранное');fav.setAttribute('aria-pressed',String(Boolean(window.VioeStore && window.VioeStore.isFavorite && window.VioeStore.isFavorite(product.id))));fav.dataset.favorite=String(product.id);
   actions.append(details,add,fav);body.append(title,description,price,state,actions);li.append(photo,body);return li;
  }
