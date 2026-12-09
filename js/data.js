@@ -1,5 +1,5 @@
 // Единый набор данных каталога VIOÉ (цены — числа)
-const products = [
+var products = [
 {id:1,title:'Свитшот Soft',category:'clothes',price:3500,isAvailable:true,description:'Мягкий розовый свитшот свободного кроя для уютных повседневных образов.',image:'sweatshirt',position:'0% 0%'},
 {id:2,title:'Куртка',category:'clothes',price:7000,isAvailable:true,description:'Светлая утеплённая куртка для прохладной погоды и городских прогулок.',image:'jacket',position:'25% 0%'},
 {id:3,title:'Свитер Cozy',category:'clothes',price:4000,isAvailable:true,description:'Чёрный базовый свитер с лаконичным силуэтом — универсальная вещь на каждый день.',image:'sprite',position:'50% 0%'},
@@ -13,3 +13,6 @@ const products = [
 {id:11,title:'Рюкзак',category:'accessories',price:8900,isAvailable:true,description:'Чёрный городской рюкзак для учёбы, работы и повседневных поездок.',image:'backpack',position:'0% 100%'},
 {id:12,title:'Кепка Pink',category:'accessories',price:3300,isAvailable:false,description:'Розовая кепка с лаконичным дизайном для повседневных образов.',image:'sprite',position:'25% 100%'}
 ];
+
+// Явно публикуем каталог товаров для остальных скриптов сайта.
+window.products = products;
