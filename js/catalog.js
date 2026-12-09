@@ -35,31 +35,31 @@
   const details=document.createElement('button');details.type='button';details.classList.add('button','button--secondary');details.textContent='Подробнее';details.dataset.quickView=String(product.id);
   const add=document.createElement('button');add.type='button';add.classList.add('button');add.textContent='В корзину';add.dataset.addCart=String(product.id);add.disabled=!product.isAvailable;
   // Привязываем обработчик непосредственно к кнопке — добавление не зависит от всплытия события.
-  add.addEventListener('click',event=>{
+  add.addEventListener('click', event => {
    event.preventDefault();
    event.stopPropagation();
    try {
-    if(window.VioeStore && typeof window.VioeStore.add==='function') {
-     window.VioeStore.add(product.id);
-    } else {
-     // Резервный путь: сохраняем товар в тот же localStorage-формат корзины.
-     const key='vioe-cart-v1';
-     const saved=JSON.parse(localStorage.getItem(key)||'[]');
-     const cart=Array.isArray(saved)?saved:[];
-     const row=cart.find(item=>Number(item.id)===Number(product.id));
-     if(row) row.qty=Math.min(10,Number(row.qty||1)+1);
-     else cart.push({id:Number(product.id),qty:1});
-     localStorage.setItem(key,JSON.stringify(cart));
-     document.querySelectorAll('[data-cart-count]').forEach(el=>{
-      el.textContent=String(cart.reduce((sum,item)=>sum+Number(item.qty||0),0));
-     });
-     const status=document.querySelector('[data-global-status]');
-     if(status) status.textContent='Товар «'+product.title+'» добавлен в корзину.';
+    // Записываем напрямую в тот же формат, который читает cart.js.
+    const key = 'vioe-cart-v1';
+    const stored = JSON.parse(window.localStorage.getItem(key) || '[]');
+    const cart = Array.isArray(stored) ? stored : [];
+    const row = cart.find(item => Number(item.id) === Number(product.id));
+    if (row) row.qty = Math.min(10, Math.max(1, Number(row.qty) || 1) + 1);
+    else cart.push({ id: Number(product.id), qty: 1 });
+    window.localStorage.setItem(key, JSON.stringify(cart));
+
+    const total = cart.reduce((sum, item) => sum + Math.max(0, Number(item.qty) || 0), 0);
+    document.querySelectorAll('[data-cart-count]').forEach(el => { el.textContent = String(total); });
+
+    if (window.VioeStore && typeof window.VioeStore.renderCart === 'function') {
+     window.VioeStore.renderCart();
     }
-   } catch(error) {
-    console.error('VIOÉ: ошибка добавления товара.',error);
-    const status=document.querySelector('[data-global-status]');
-    if(status) status.textContent='Не удалось добавить товар. Возможно, браузер блокирует сохранение корзины.';
+    const status = document.querySelector('[data-global-status]');
+    if (status) status.textContent = 'Товар «' + product.title + '» добавлен в корзину.';
+   } catch (error) {
+    console.error('VIOÉ: не удалось добавить товар в корзину.', error);
+    const status = document.querySelector('[data-global-status]');
+    if (status) status.textContent = 'Не удалось сохранить корзину. Разреши сайту использовать локальное хранилище браузера.';
    }
   });
   const fav=document.createElement('button');fav.type='button';fav.classList.add('icon-button','favorite-button');fav.textContent='♡';fav.setAttribute('aria-label','Добавить в избранное');fav.setAttribute('aria-pressed',String(Boolean(window.VioeStore && window.VioeStore.isFavorite && window.VioeStore.isFavorite(product.id))));fav.dataset.favorite=String(product.id);
