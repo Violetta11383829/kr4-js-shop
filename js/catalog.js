@@ -38,11 +38,28 @@
   add.addEventListener('click',event=>{
    event.preventDefault();
    event.stopPropagation();
-   if(window.VioeStore && typeof window.VioeStore.add==='function') window.VioeStore.add(product.id);
-   else {
+   try {
+    if(window.VioeStore && typeof window.VioeStore.add==='function') {
+     window.VioeStore.add(product.id);
+    } else {
+     // Резервный путь: сохраняем товар в тот же localStorage-формат корзины.
+     const key='vioe-cart-v1';
+     const saved=JSON.parse(localStorage.getItem(key)||'[]');
+     const cart=Array.isArray(saved)?saved:[];
+     const row=cart.find(item=>Number(item.id)===Number(product.id));
+     if(row) row.qty=Math.min(10,Number(row.qty||1)+1);
+     else cart.push({id:Number(product.id),qty:1});
+     localStorage.setItem(key,JSON.stringify(cart));
+     document.querySelectorAll('[data-cart-count]').forEach(el=>{
+      el.textContent=String(cart.reduce((sum,item)=>sum+Number(item.qty||0),0));
+     });
+     const status=document.querySelector('[data-global-status]');
+     if(status) status.textContent='Товар «'+product.title+'» добавлен в корзину.';
+    }
+   } catch(error) {
+    console.error('VIOÉ: ошибка добавления товара.',error);
     const status=document.querySelector('[data-global-status]');
-    if(status) status.textContent='Корзина ещё загружается. Обнови страницу и попробуй снова.';
-    console.error('VIOÉ: модуль корзины не загружен.');
+    if(status) status.textContent='Не удалось добавить товар. Возможно, браузер блокирует сохранение корзины.';
    }
   });
   const fav=document.createElement('button');fav.type='button';fav.classList.add('icon-button','favorite-button');fav.textContent='♡';fav.setAttribute('aria-label','Добавить в избранное');fav.setAttribute('aria-pressed',String(Boolean(window.VioeStore && window.VioeStore.isFavorite && window.VioeStore.isFavorite(product.id))));fav.dataset.favorite=String(product.id);
